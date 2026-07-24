@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эвакуационный центр</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <div class="app">
+
+        <!-- ============================================ -->
+        <!-- SIDEBAR -->
+        <!-- ============================================ -->
+
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="logo-text">
+                    <h2>Evacuation</h2>
+                    <span>Control Center</span>
+                </div>
+            </div>
+
+            <nav>
+                <button class="menu-item active" data-tab="dashboard"><i class="fa-solid fa-gauge-high"></i> Панель</button>
+                <button class="menu-item" data-tab="employees"><i class="fa-solid fa-address-book"></i> Сотрудники</button>
+                <button class="menu-item" data-tab="positions"><i class="fa-solid fa-briefcase"></i> Должности</button>
+                <button class="menu-item" data-tab="shifts"><i class="fa-solid fa-calendar-days"></i> Смены</button>
+                <button class="menu-item" data-tab="emergency"><i class="fa-solid fa-triangle-exclamation"></i> Экстренный</button>
+                <button class="menu-item" data-tab="backup"><i class="fa-solid fa-cloud-arrow-up"></i> Резерв</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-switch">
+                    <i class="fa-solid fa-moon"></i>
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ============================================ -->
+        <!-- MAIN -->
+        <!-- ============================================ -->
+
+        <main class="main">
+
+            <!-- ========================================== -->
+            <!-- PANEL: Dashboard -->
+            <!-- ========================================== -->
+
+            <section id="tab-dashboard" class="tab-content active">
+                <header class="topbar">
+                    <div>
+                        <h1>Эвакуационный центр</h1>
+                        <p>Управление сотрудниками и сменами</p>
+                    </div>
+                    <div class="top-actions">
+                        <button class="icon-btn" title="Обновить" onclick="location.reload()"><i class="fa-solid fa-rotate"></i></button>
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="icon"><i class="fa-solid fa-users"></i></div>
+                        <div><span>Сотрудников</span><h2 id="statEmployees">0</h2></div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="icon"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div><span>Смен</span><h2 id="statShifts">0</h2></div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="icon"><i class="fa-solid fa-user-check"></i></div>
+                        <div><span>На месте</span><h2 id="statPresent">0</h2></div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="icon"><i class="fa-solid fa-user-xmark"></i></div>
+                        <div><span>Отсутствуют</span><h2 id="statAbsent">0</h2></div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="switchTab('employees')"><i class="fa-solid fa-user-plus"></i> Добавить сотрудника</button>
+                    <button class="btn btn-success" onclick="switchTab('shifts')"><i class="fa-solid fa-plus"></i> Новая смена</button>
+                    <button class="btn btn-danger" onclick="switchTab('emergency')"><i class="fa-solid fa-triangle-exclamation"></i> Экстренный режим</button>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-clock"></i> Последние смены</h3>
+                    <div id="recentShifts" class="recent-list"></div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PANEL: Сотрудники -->
+            <!-- ========================================== -->
+
+            <section id="tab-employees" class="tab-content">
+                <header class="topbar">
+                    <div>
+                        <h1><i class="fa-solid fa-address-book"></i> Сотрудники</h1>
+                        <p>Управление базой сотрудников</p>
+                    </div>
+                </header>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-plus"></i> Добавить сотрудника</h3>
+                    <form id="addEmployeeForm">
+                        <div class="form-row">
+                            <div class="field">
+                                <label>ФИО *</label>
+                                <input type="text" id="empName" placeholder="Иванов Иван Иванович" required>
+                            </div>
+                            <div class="field">
+                                <label>Должность</label>
+                                <select id="empPosition"></select>
+                            </div>
+                            <div class="field">
+                                <label>Телефон *</label>
+                                <input type="tel" id="empPhone" placeholder="+7 999 999-99-99" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="field">
+                                <label>Родственник</label>
+                                <input type="text" id="empRelName" placeholder="Петрова Мария Ивановна">
+                            </div>
+                            <div class="field">
+                                <label>Телефон родственника</label>
+                                <input type="tel" id="empRelPhone" placeholder="+7 999 888-77-66">
+                            </div>
+                            <div class="field" style="justify-content:flex-end;">
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Добавить</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel-card">
+                    <div class="search-filter-bar">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="empSearch" placeholder="Поиск по ФИО, телефону, должности...">
+                        </div>
+                        <div class="filter-group">
+                            <select id="empFilterPosition"><option value="">Все должности</option></select>
+                        </div>
+                    </div>
+                    <div id="employeeList" class="employee-grid"></div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PANEL: Должности -->
+            <!-- ========================================== -->
+
+            <section id="tab-positions" class="tab-content">
+                <header class="topbar">
+                    <div>
+                        <h1><i class="fa-solid fa-briefcase"></i> Должности</h1>
+                        <p>Настройка графиков работы по должностям</p>
+                    </div>
+                </header>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-plus"></i> Добавить должность</h3>
+                    <div class="form-row">
+                        <div class="field">
+                            <label>Название должности</label>
+                            <input type="text" id="posName" placeholder="Например: КТЗ">
+                        </div>
+                        <div class="field">
+                            <label>Графики (через запятую)</label>
+                            <input type="text" id="posSchedules" placeholder="08:00-20:00, 20:00-08:00">
+                        </div>
+                        <button class="btn btn-primary" id="addPositionBtn"><i class="fa-solid fa-plus"></i> Добавить</button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div id="positionList" class="position-grid"></div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PANEL: Смены -->
+            <!-- ========================================== -->
+
+            <section id="tab-shifts" class="tab-content">
+                <header class="topbar">
+                    <div>
+                        <h1><i class="fa-solid fa-calendar-days"></i> Смены</h1>
+                        <p>Управление сменами</p>
+                    </div>
+                </header>
+
+                <div class="panel-card">
+                    <div class="shift-controls">
+                        <div class="form-row">
+                            <div class="field">
+                                <label>Дата</label>
+                                <input type="date" id="shiftDate">
+                            </div>
+                            <div class="field">
+                                <label>Название</label>
+                                <input type="text" id="shiftName" placeholder="Основная" value="Основная">
+                            </div>
+                            <button class="btn btn-success" id="createShiftBtn"><i class="fa-solid fa-plus"></i> Создать</button>
+                        </div>
+                    </div>
+                    <div class="shifts-list" id="shiftsList"></div>
+                </div>
+
+                <div class="panel-card" id="shiftEditor">
+                    <div class="shift-header">
+                        <span id="shiftDisplay" class="shift-info">Выберите смену</span>
+                        <div class="shift-actions">
+                            <button class="btn btn-outline btn-sm" id="clearShiftBtn"><i class="fa-solid fa-eraser"></i> Очистить</button>
+                            <button class="btn btn-danger btn-sm" id="deleteShiftBtn"><i class="fa-solid fa-trash"></i> Удалить</button>
+                        </div>
+                    </div>
+
+                    <div class="add-to-shift-area">
+                        <button class="btn btn-primary btn-sm" id="openAddModalBtn"><i class="fa-solid fa-user-plus"></i> Добавить сотрудников</button>
+                        <span class="hint-sm">Выберите из базы</span>
+                    </div>
+
+                    <div class="shift-table-wrap">
+                        <table class="shift-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>ФИО</th>
+                                    <th>Должность</th>
+                                    <th>Телефон</th>
+                                    <th>Родственники</th>
+                                    <th>Время</th>
+                                    <th>Статус</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="shiftBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="actions-bar">
+                        <button class="btn btn-success" id="exportExcelBtn"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                        <button class="btn btn-danger" id="exportEmergencyBtn"><i class="fa-solid fa-triangle-exclamation"></i> Экстренный</button>
+                        <button class="btn btn-outline" id="printShiftBtn"><i class="fa-solid fa-print"></i> Печать</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PANEL: Экстренный -->
+            <!-- ========================================== -->
+
+            <section id="tab-emergency" class="tab-content">
+                <header class="topbar">
+                    <div>
+                        <h1><i class="fa-solid fa-triangle-exclamation"></i> Экстренный режим</h1>
+                        <p>Быстрый доступ к списку сотрудников смены</p>
+                    </div>
+                </header>
+
+                <div class="panel-card">
+                    <div class="form-row">
+                        <div class="field">
+                            <label>Выберите смену</label>
+                            <select id="emergencyShiftSelect">
+                                <option value="">-- Выберите --</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-danger" id="emergencyLoadBtn"><i class="fa-solid fa-eye"></i> Показать</button>
+                        <button class="btn btn-outline" id="emergencyPrintBtn"><i class="fa-solid fa-print"></i> Печать</button>
+                    </div>
+                </div>
+
+                <div class="panel-card" id="emergencyContent" style="display:none;">
+                    <div class="emergency-header">
+                        <h2 id="emergencyTitle">Смена</h2>
+                        <div class="emergency-stats">
+                            <span>Всего: <strong id="emergencyTotal">0</strong></span>
+                            <span class="green">На месте: <strong id="emergencyPresent">0</strong></span>
+                            <span class="red">Отсутствуют: <strong id="emergencyAbsent">0</strong></span>
+                        </div>
+                    </div>
+                    <div class="shift-table-wrap">
+                        <table class="shift-table emergency-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>ФИО</th>
+                                    <th>Должность</th>
+                                    <th>Телефон</th>
+                                    <th>Родственник</th>
+                                    <th>Телефон род.</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody id="emergencyBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PANEL: Резерв -->
+            <!-- ========================================== -->
+
+            <section id="tab-backup" class="tab-content">
+                <header class="topbar">
+                    <div>
+                        <h1><i class="fa-solid fa-cloud-arrow-up"></i> Резервное копирование</h1>
+                        <p>Бэкап и восстановление данных</p>
+                    </div>
+                </header>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-download"></i> Скачать бэкап</h3>
+                    <p style="color:#666;margin-bottom:12px;">Сохраняет все данные в один JSON-файл</p>
+                    <button class="btn btn-success" id="backupDownloadBtn"><i class="fa-solid fa-download"></i> Скачать резервную копию</button>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-upload"></i> Восстановить из бэкапа</h3>
+                    <p style="color:#666;margin-bottom:12px;">Загрузите ранее сохранённый JSON-файл</p>
+                    <div class="upload-box">
+                        <input type="file" id="backupFileInput" accept=".json">
+                        <button class="btn btn-primary" id="backupRestoreBtn"><i class="fa-solid fa-upload"></i> Восстановить</button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-file-export"></i> Экспорт данных</h3>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button class="btn btn-outline" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                        <button class="btn btn-outline" id="exportJsonBtn"><i class="fa-solid fa-file-code"></i> JSON</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- ============================================ -->
+    <!-- МОДАЛКА: Добавить в смену -->
+    <!-- ============================================ -->
+
+      <div class="modal" id="addModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавить сотрудников в смену</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-search">
+                <div class="modal-search-row">
+                    <div class="modal-search-field">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="modalSearch" placeholder="Поиск по ФИО, телефону...">
+                    </div>
+                    <div class="modal-filter-field">
+                        <select id="modalFilterPosition">
+                            <option value="">Все должности</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div id="modalList"></div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="addSelectedBtn"><i class="fa-solid fa-check"></i> Добавить выбранных</button>
+                <button class="btn btn-outline" id="selectAllBtn">Выбрать всех</button>
+                <span style="margin-left:auto;color:var(--text-light);font-size:13px;" id="modalCount">0 сотрудников</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- TOAST -->
+    <!-- ============================================ -->
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
